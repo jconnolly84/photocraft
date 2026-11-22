@@ -2,14 +2,18 @@
 
 The default visible buttons follow the compact toolbar in the supplied reference:
 
-Move, Rectangular Marquee, Magic Wand, Crop, Spot Healing, Eraser, Paint Bucket,
-Blur, Type, Pen, Path Selection, Rectangle, Hand and Zoom.
+Move, Rectangular Marquee, Magic Wand, Crop, Spot Healing, Brush, Eraser, Paint
+Bucket, Blur, Type, Pen, Path Selection, Rectangle, Hand and Zoom.
+
+Brush was added for students; its flyout also holds Pencil, Color Replacement
+and Mixer Brush. Browsers that already had the compact toolbar gain the Brush
+group once through `photocraft.compact-brush.v1`, keeping their other choices.
 
 Gradient remains enabled inside the Paint Bucket flyout. Press and hold the
 button to choose it. The existing last-used tool behaviour still applies after
 choosing a different member of a group.
 
-These are 14 slots with 15 enabled tools. The other 54 tools are unchecked in
+These are 15 slots. The other 16 tools are unchecked in
 Edit → Keyboard Shortcuts and Menus → Toolbar. They remain installed and can
 be enabled there; this does not remove their commands or erase user shortcuts.
 Restore Defaults in that tab restores the classroom visibility preset.

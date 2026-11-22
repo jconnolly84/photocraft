@@ -14,6 +14,7 @@ groups = [
     ['MagicWand', 'ObjectSelection', 'QuickSelection'],
     ['Crop', 'PerspectiveCrop', 'Slice', 'SliceSelect'],
     ['SpotHealing', 'Remove', 'Healing', 'Patch', 'ContentAwareMove', 'RedEye'],
+    ['Brush', 'Pencil', 'ColorReplacement', 'MixerBrush'],
     ['Eraser', 'BackgroundEraser', 'MagicEraser'],
     ['PaintBucket', 'Gradient'], ['Blur', 'Sharpen', 'Smudge'],
     ['Type', 'VerticalType', 'VerticalTypeMask', 'HorizontalTypeMask'],
@@ -111,6 +112,16 @@ fn initialize_default_toolbar(app: &mut PhotocraftApp) {
         });
         if let Some(s) = storage.as_ref() {let _ = s.set_item(FLYOUT_KEY, "true");}
     }
+    // Show the Brush group for browsers that already applied the compact preset.
+    const BRUSH_KEY: &str = "photocraft.compact-brush.v1";
+    let enable_brush = storage.as_ref().and_then(|s| s.get_item(BRUSH_KEY).ok())
+        .map(|v| v.is_none()).unwrap_or(false);
+    if enable_brush {
+        app.session.edit_prefs(|p| {
+            p.toolbar.enable_compact_flyouts();
+        });
+        if let Some(s) = storage.as_ref() {let _ = s.set_item(BRUSH_KEY, "true");}
+    }
 }
 ''')
 with (source / 'crates/ui-egui/src/panels.rs').open('a', encoding='utf-8', newline='\n') as f:
@@ -125,16 +136,19 @@ mod school_toolbar_tests {
         let slots: Vec<_> = sections.iter().flatten().map(|(_, tools)| tools).collect();
         let fronts: Vec<_> = slots.iter().map(|slot| toolbar::slot_tool(Tool::Move, &[], slot)).collect();
         assert_eq!(fronts, vec![Tool::Move, Tool::RectMarquee, Tool::MagicWand,
-            Tool::Crop, Tool::SpotHealing, Tool::Eraser, Tool::PaintBucket,
+            Tool::Crop, Tool::SpotHealing, Tool::Brush, Tool::Eraser, Tool::PaintBucket,
             Tool::Blur, Tool::Type, Tool::Pen, Tool::PathSelection,
             Tool::Rectangle, Tool::Hand, Tool::Zoom]);
-        assert_eq!(slots[6].as_slice(), &[Tool::PaintBucket, Tool::Gradient]);
-        assert_eq!(prefs.hidden.len(), 20);
+        assert_eq!(slots[5].as_slice(), &[Tool::Brush, Tool::Pencil,
+            Tool::ColorReplacement, Tool::MixerBrush]);
+        assert_eq!(slots[7].as_slice(), &[Tool::PaintBucket, Tool::Gradient]);
+        assert_eq!(prefs.hidden.len(), 16);
         assert_eq!(slots[1].as_slice(), &[Tool::RectMarquee, Tool::EllipseMarquee,
             Tool::SingleRowMarquee, Tool::SingleColumnMarquee]);
-        assert_eq!(slots[11].as_slice(), &[Tool::Rectangle, Tool::EllipseShape,
+        assert_eq!(slots[12].as_slice(), &[Tool::Rectangle, Tool::EllipseShape,
             Tool::Triangle, Tool::Polygon, Tool::Star, Tool::Line, Tool::CustomShape]);
         assert!(!prefs.hidden.iter().any(|n| n == "Gradient"));
+        assert!(!prefs.hidden.iter().any(|n| n == "Brush"));
         assert!(prefs.hidden.iter().any(|n| n == "Frame"));
         let roundtrip: photocraft_engine::prefs::ToolbarCustomization = serde_json::from_str("{}").unwrap();
         assert_eq!(roundtrip, prefs);
@@ -143,11 +157,11 @@ mod school_toolbar_tests {
     fn existing_compact_prefs_gain_flyouts_without_resetting_other_choices() {
         let mut prefs = photocraft_engine::prefs::ToolbarCustomization {
             hidden: ["EllipseMarquee", "EllipseShape", "Sharpen", "VerticalType",
-                "DirectSelection", "Frame", "Brush"].into_iter().map(str::to_string).collect(),
+                "DirectSelection", "Frame", "Brush", "Pencil", "Dodge"].into_iter().map(str::to_string).collect(),
             order: vec!["Zoom".into(), "Move".into()],
         };
         prefs.enable_compact_flyouts();
-        assert_eq!(prefs.hidden, vec!["Frame", "Brush"]);
+        assert_eq!(prefs.hidden, vec!["Frame", "Dodge"]);
         assert_eq!(prefs.order, vec!["Zoom", "Move"]);
         let once = prefs.clone();
         prefs.enable_compact_flyouts();
@@ -185,4 +199,4 @@ mod school_toolbar_tests {
     }
 }
 ''')
-print('Set 14 compact toolbar slots with all 49 grouped alternatives, 20 opt-in tools and Paint Bucket first.')
+print('Set 15 compact toolbar slots with all 53 grouped alternatives, 16 opt-in tools and Paint Bucket first.')
