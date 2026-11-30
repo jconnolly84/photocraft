@@ -33,6 +33,15 @@
     #recovery-tools summary { cursor: pointer; padding: 5px 10px; border: 1px solid #777; border-radius: 5px; }
     #recovery-tools[open] { position: absolute; z-index: 12; top: 40px; right: 12px; width: min(420px, calc(100vw - 48px)); max-height: 75vh; overflow: auto; padding: 12px; background: #252525; border: 1px solid #777; border-radius: 5px; box-shadow: 0 3px 15px #0008; }
     #recovery-tools p { line-height: 1.4; }
+    #tutorial-videos summary::-webkit-details-marker { display: none; }
+    #tutorial-videos summary { list-style: none; cursor: pointer; padding: 5px 10px; border: 1px solid #f08a6e; border-radius: 5px; color: #ffd2c4; font-weight: 600; }
+    #tutorial-videos[open] { position: absolute; z-index: 14; top: 40px; right: 12px; width: min(380px, calc(100vw - 48px)); max-height: 75vh; overflow: auto; padding: 12px; background: #252525; border: 1px solid #777; border-radius: 5px; box-shadow: 0 3px 15px #0008; }
+    #tutorial-videos p { margin: 0 0 8px; line-height: 1.4; }
+    #tutorial-videos ul { list-style: none; margin: 0; padding: 0; }
+    #tutorial-videos li a { display: block; padding: 7px 6px; border-bottom: 1px solid #444; text-decoration: none; }
+    #tutorial-videos li a:hover, #tutorial-videos li a:focus-visible { background: #383838; }
+    #tutorial-videos small { color: #bbb; }
+    #tutorial-videos .tut-all a { font-weight: 600; border-bottom: 0; }
     #background-tools { position: fixed; bottom: 34px; left: 50%; transform: translateX(-50%); z-index: 30; max-width: calc(100vw - 40px); padding: 10px 12px; background: #252525; border: 1px solid #777; border-radius: 6px; box-shadow: 0 3px 15px #0008; }
     #background-tools[hidden] { display: none; }
     #background-tools p { margin: 0 0 8px; }
@@ -99,6 +108,7 @@
   <script src="./inpaint-core.js" defer></script>
   <script src="./object-removal.js" defer></script>
   <script src="./background-removal.js" defer></script>
+  <script src="./tutorials-menu.js" defer></script>
 </head>
 <body>
   <button id="show-toolbar" type="button" aria-controls="host-toolbar" aria-expanded="false" hidden>Show tools</button>
@@ -106,6 +116,12 @@
   <span id="shortcut-help">Ctrl+D deselect &middot; Ctrl+Alt+T transform &middot; <a href="./photocraft/NOTICE" target="_blank" rel="noopener">PhotoCraft credits</a></span>
   <button id="paste-image" type="button">Paste image</button>
   <span id="paste-image-status" role="status" aria-live="polite"></span>
+  <details id="tutorial-videos">
+    <summary>Tutorials &#9662;</summary>
+    <p>Video guides open in a new tab, so you can watch, pause and do each step here.</p>
+    <p role="status" aria-live="polite">Loading tutorials…</p>
+    <ul></ul>
+  </details>
   <details id="recovery-tools">
     <summary>Recovery</summary>
     <p><label><input id="recovery-enabled" type="checkbox"> Keep recovery copies on this PC</label></p>
